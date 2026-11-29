@@ -263,6 +263,10 @@ Foram executados `npm ci`, `npm run check`, 379 testes Vitest/84 arquivos, 56 ce
 
 **Experimento independente de ambiente de testes (29/11):** JSDOM 30.1.3 → 31.0.1 e @testing-library/jest-dom 7.0.1 → 8.0.0. Validação primeiro na base original, depois na base atualizada do PR #246: em ambas, 84 arquivos/379 testes aprovados e build concluído, sem mudar código ou testes. No candidato combinado, instalação limpa, audit high (4 moderadas, nenhuma alta/crítica), 677 assinaturas verificadas, lint, documentação, bundle e exclusão de Devtools aprovados; Knip diagnóstico. Hashes do manifesto `fd4e58749febd593c75d1f833a1274042a633d8d` e lockfile `d92d202b8bf79d07c64120b8ed4ee142e8bbba7b`. Gate remoto integral e Preview ainda necessários. Atualizações de tooling de teste sem mudança de runtime ou dados. Revert conjunto de manifesto e lockfile.
 
+## 7.7 Retomada de manutenção — 29/11/2026
+
+**Retomada autorizada de manutenção (29/11/2026, noite):** PRs #246, #247 e #248 integrados e Vercel Production READY no SHA `8d129180422336c50a24483327d832d133594de5`. Nova consulta às 49 dependências diretas encontrou quatro desatualizadas. O responsável autorizou experimentar todas nesta janela sem usuários. ESLint 10/@eslint/js 10 reproduziu ERESOLVE; TypeScript 7.0.2 gera resolução de peers não suportados (`typescript-eslint` 8.74.0 exige <6.1.0); não publicar por contorno. Knip 6.49.0: resposta JSON válida do endpoint de atestações, instalação limpa, 678 assinaturas e 213 atestações verificadas, diagnóstico aprovado no sandbox de 8 GB (4 GB apresentou erro de alocação), 379/379 testes em 84 arquivos, lint/build/documentação/bundle aprovados. Manifesto `5d748f6cb6b04ded770c73c97a08cfc132acd657`, lockfile `ca1b0840c381c887f87782a29dcbecd2edaf5dd3`. Nenhum autofix ou alteração funcional; rollback por revert dos dois arquivos. CI e Preview deste SHA exigidos antes de publicação. Supabase CLI 3.4.0 será candidato separado, sem mutação remota.
+
 ## 8. Oportunidades funcionais condicionadas
 
 Permanecem sujeitas a necessidade comprovada e desenho específico:

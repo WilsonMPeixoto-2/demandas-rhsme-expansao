@@ -709,9 +709,9 @@ drop extension if exists pg_net;
 - [ ] Confirmar que o teste identifica exatamente as duas versões ausentes.
 - [ ] Reconstruir os arquivos com as versões e os statements remotos exatos; não criar versões substitutas.
 - [ ] Não executar novamente os statements em Production.
-- [ ] Executar `supabase migration list` e provar paridade.
+- [ ] Executar `supabase migration list` e provar paridade (registro histórico da CLI v2; com CLI v3, usar `--remote=<ref>` conforme `docs/SUPABASE_SETUP.md`).
 - [ ] Executar replay local completo e verificar que `pg_net` não permanece instalado ao final.
-- [ ] Executar `supabase db push --dry-run`; as duas versões já aplicadas não podem ser propostas novamente.
+- [ ] Executar `supabase db push --dry-run` (CLI v3: `db push --remote=<ref> --dry-run`); as duas versões já aplicadas não podem ser propostas novamente.
 - [ ] Registrar no Handoff que o Git passou a representar a história aplicada, sem mudança remota.
 
 **Aceite:**
@@ -960,7 +960,7 @@ A sincronização documental de encerramento foi executada em PR próprio após 
 - [x] **Passo 8 — Replay e Advisors**
 
   ```bash
-  supabase db reset --local --no-seed
+  supabase db reset --no-seed # CLI v3: local por padrão; nunca usar --remote no replay
   npm run check:full
   ```
 

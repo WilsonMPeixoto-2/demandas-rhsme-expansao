@@ -1,6 +1,6 @@
 # Supabase e operação multiusuário
 
-**Atualizado em:** 1º de agosto de 2026
+**Atualizado em:** 29 de novembro de 2026 (instruções CLI v3; demais registros históricos preservados)
 **Estado:** vigente após R4, R5-1 e a publicação da conclusão funcional inicial.
 
 O projeto Supabase da Central de Demandas é o **CTRH PROCESSOS**, ref `kdhekkzwcokfrpcrsllr`, região `sa-east-1`.
@@ -54,13 +54,14 @@ Esses arquivos representam fatos já aplicados. **Não devem ser reaplicados man
 
 O teste `src/migrations/pgNetHistory.test.ts` exige presença, conteúdo exato, ordem e remoção final. A evidência read-only está em `docs/technical/E1A_PG_NET_HISTORY.md`.
 
-Antes de qualquer migration nova:
+Antes de qualquer migration nova, confira explicitamente o projeto de destino. Na CLI 3.4.0, comandos de banco são locais por padrão; para a conferência remota somente de leitura e simulação, use `--remote` com o identificador exato:
 
 ```bash
-npx supabase link --project-ref kdhekkzwcokfrpcrsllr
-npx supabase migration list
-npx supabase db push --dry-run
+npx supabase@3.4.0 migration list --remote=kdhekkzwcokfrpcrsllr
+npx supabase@3.4.0 db push --remote=kdhekkzwcokfrpcrsllr --dry-run
 ```
+
+Não execute `db push` efetivo nem altere o banco remoto sem autorização específica. O gate de CI utiliza exclusivamente o banco efêmero local, sem `--remote`.
 
 O dry-run não pode propor novamente versões já registradas remotamente.
 
@@ -168,7 +169,7 @@ npm run check:docs
 npm run check:full
 ```
 
-Para migrations materiais, execute também replay integral em ambiente seguro, `migration list`, `db push --dry-run`, invariantes de dados, testes de papéis, RLS, grants, Realtime e atualização dos tipos gerados.
+Para migrations materiais, execute também replay integral em ambiente seguro, `migration list --remote=<ref>`, `db push --remote=<ref> --dry-run`, invariantes de dados, testes de papéis, RLS, grants, Realtime e atualização dos tipos gerados.
 
 O E1A é exceção apenas no sentido de que não executa DDL: ele reconstrói arquivos históricos já registrados e valida que nenhuma alteração remota foi realizada.
 

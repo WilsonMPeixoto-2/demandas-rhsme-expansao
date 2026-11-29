@@ -23,6 +23,10 @@ Este commit **renomeia exclusivamente esses sete arquivos**, conservando seus me
 3. Antes de qualquer novo DDL, rodar `supabase migration list --linked` e `supabase db push --dry-run` com o projeto de destino explicitamente conferido.
 4. Confirmar schema e autorizações do banco real; a equivalência de nomes e versões **não constitui prova, por si só, de equivalência do SQL aplicado** nem substitui a inspeção do schema.
 
+## Nota de atualização de ferramenta (29/11/2026)
+
+Os comandos acima registram o procedimento histórico da CLI v2. Na CLI v3, a conferência remota deve usar `migration list --remote=<ref>` e `db push --remote=<ref> --dry-run`, com o identificador explicitamente verificado. Consulte `docs/SUPABASE_SETUP.md`. Não altera a evidência histórica nem autoriza execução de DDL.
+
 ## Segurança operacional
 
 Não usar `migration repair`, `db reset` nem reaplicar scripts na base de produção nesta reconciliação. Caso a verificação completa identifique divergência material de schema, registrar nova análise e migration específica, mediante autorização. O arquivo de teste CI (`.github/workflows/supabase-local-migrations.yml`) executa as migrations apenas contra instância local efêmera.

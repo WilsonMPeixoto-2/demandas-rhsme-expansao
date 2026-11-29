@@ -42,10 +42,10 @@ jobs:
       - name: Set up Supabase CLI
         uses: supabase/setup-cli@v3.2.0
         with:
-          version: 2.116.0
+          version: 3.4.0
 
       - name: Verify Supabase CLI version
-        run: test "$(supabase --version)" = "2.116.0"
+        run: test "$(supabase --version)" = "3.4.0"
 
       - name: Ensure PostgreSQL client is available
         shell: bash
@@ -81,7 +81,7 @@ jobs:
             --staging-dir "$MIGRATION_STAGE_DIR" \
             --manifest "$MIGRATION_MANIFEST" \
             --stage cycle3
-          supabase migration up --local
+          supabase migration up
           psql "$LOCAL_DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/cycle3_invariants.sql
 
       - name: Insert synthetic users for later mutation invariants
@@ -96,7 +96,7 @@ jobs:
             --staging-dir "$MIGRATION_STAGE_DIR" \
             --manifest "$MIGRATION_MANIFEST" \
             --stage postCycle3
-          supabase migration up --local 2>&1 | tee post-cycle3-migration-report.txt
+          supabase migration up 2>&1 | tee post-cycle3-migration-report.txt
 
       - name: Verify manifest restoration and clean migration tree
         shell: bash
@@ -167,7 +167,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          supabase db reset --local --no-seed
+          supabase db reset --no-seed
           psql "$LOCAL_DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/r1_retired_rpc_invariants.sql
 
       - name: Stop ephemeral Supabase

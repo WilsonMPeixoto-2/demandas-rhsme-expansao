@@ -1,6 +1,10 @@
 # Handoff Operacional — Central de Demandas CTRH
 
-Atualizado em: **5 de novembro de 2026 — validação isolada de manutenção de dependências.** Os estados de GitHub, Vercel e Supabase registrados abaixo são fotografias datadas, não indicadores em tempo real; devem ser reconferidos antes de qualquer intervenção.
+Atualizado em: **29 de novembro de 2026 — checkpoint de candidato de manutenção; integração e publicação pendentes.** Os estados de GitHub, Vercel e Supabase registrados abaixo são fotografias datadas, não indicadores em tempo real; devem ser reconferidos antes de qualquer intervenção.
+
+## Manutenção de dependências — 29/11/2026 (checkpoint de candidato, não publicado)
+
+Na solicitação de atualização segura de 29/11/2026, a main e Production foram verificadas no SHA `5e89a5da692e0b7b919604e73da23567762472c8` (Vercel READY). O PR #244 falha em `npm ci` porque Devtools 5.108.1 requer Query ^5.108.1, enquanto a base usa 5.106.0. O candidato isolado atualiza conjuntamente Query, Devtools e plugin ESLint para 5.108.4, sem alteração de código funcional, dados, schema, permissões, configuração ou TypeScript/ESLint major. O registro npm confirma os peers. O lockfile foi gerado em sandbox efêmero Node 24.22.3/npm 11.19.1 por `npm install --package-lock-only --ignore-scripts`; `npm ci --ignore-scripts`, audit high e npm ls passaram. Audit de produção: zero vulnerabilidades; audit geral: 10 moderadas, nenhuma alta/crítica. Não houve execução local do código completo; gates de CI, assinaturas, Knip, preview e revisão/homologação permanecem exigidos antes de integração. Hashes dos blobs ensaiados: manifesto `7e8c8e790560a50878e56a98a423a03b0001cb3d`, lockfile `b30f3761d05e30e9ec4f60af4385fbab416f36c5`. A proposta não autoriza merge nem supersede integralmente os PRs #243/#244; reconciliar seus escopos após validação. Rollback: revert do manifesto e lockfile em conjunto. ESLint 10 (#236) segue incompatível com eslint-plugin-jsx-a11y 6.10.2; não forçar.
 
 ## Publicação concluída — atualização final de dependência (05/11/2026)
 

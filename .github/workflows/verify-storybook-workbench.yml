@@ -4,6 +4,9 @@ on:
     paths:
       - '.storybook/**'
       - 'src/stories/**'
+      - 'src/App.tsx'
+      - 'src/components/AdminPanel.tsx'
+      - 'scripts/design/verify-visual-workbench.mjs'
       - 'package.json'
       - 'package-lock.json'
       - 'eslint.config.mjs'
@@ -25,6 +28,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build-storybook
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/design/verify-visual-workbench.mjs
+      - name: Arquivar capturas e resultados do ateliê
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-workbench-evidence
+          path: test-results/visual-workbench/
+          if-no-files-found: warn
+          retention-days: 14
       - run: npm run lint
       - run: npm run build
       - run: npm run test:coverage

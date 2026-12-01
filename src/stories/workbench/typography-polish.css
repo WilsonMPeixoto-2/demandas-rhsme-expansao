@@ -1,0 +1,174 @@
+/* Candidato de direção artística. Importado exclusivamente pelo Storybook.
+   Não modifica a produção ou a arte homologada do login. */
+.cthr-review-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 8px clamp(14px, 2vw, 32px);
+  background: #e9f0f5;
+  border-bottom: 1px solid #b9cbd9;
+  font: 500 12px/1.5 'Inter Variable', sans-serif;
+  color: #294b63;
+}
+.cthr-review-banner strong { margin-right: 9px; font-weight: 700; letter-spacing: .035em; }
+body:has([data-cthr-review="polished"]) :is(.ct-shell, .modal-wrapper, .drawer-content, .login-split-container:not(.monumental-login)) {
+  --font-family: 'Inter Variable', 'Segoe UI', Arial, sans-serif;
+  font-family: var(--font-family);
+  font-optical-sizing: auto;
+  letter-spacing: -.008em;
+}
+[data-cthr-review="polished"] .ct-main {
+  --text-main: #213346;
+  --text-muted: #506174;
+  --border-color: #d5e0e8;
+  --border-light: #e6edf2;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+[data-cthr-review="polished"] .governance-header-copy h1 {
+  font-size: clamp(1.55rem, 1.7vw, 2.05rem);
+  font-weight: 680;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+}
+[data-cthr-review="polished"] .header-subtitle {
+  font-size: .875rem;
+  line-height: 1.55;
+}
+[data-cthr-review="polished"] .ct-header-dashboard .stats-grid { gap: 14px; }
+[data-cthr-review="polished"] .stat-card {
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgb(23 50 77 / .045);
+}
+[data-cthr-review="polished"] .stat-info h3 {
+  text-transform: none;
+  font-size: .82rem;
+  font-weight: 650;
+  letter-spacing: -.008em;
+}
+[data-cthr-review="polished"] :is(.stat-number, .governance-work-number, .governance-donut-number, .deadline-coverage-score strong, .deadline-situation-metrics dd, .operational-coverage-heading strong, .table-pagination, .numero-link) {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum";
+}
+[data-cthr-review="polished"] .governance-dashboard { gap: 24px; }
+[data-cthr-review="polished"] .governance-overview {
+  border-radius: 16px;
+  padding: clamp(18px, 1.65vw, 28px);
+  background: #163852;
+  box-shadow: 0 5px 18px rgb(23 50 77 / .12);
+}
+[data-cthr-review="polished"] .governance-overview::after { display: none; }
+[data-cthr-review="polished"] .governance-overview-heading h2 { font-size: clamp(1.3rem, 1.7vw, 1.75rem); font-weight: 670; }
+[data-cthr-review="polished"] .governance-overview-heading p { font-size: .86rem; }
+[data-cthr-review="polished"] .governance-donut-area { background: #112e46; border-radius: 13px; }
+[data-cthr-review="polished"] .governance-donut { box-shadow: none; }
+[data-cthr-review="polished"] .governance-donut-center { background: #112e46; }
+[data-cthr-review="polished"] .governance-work-card {
+  background: #214761;
+  border-radius: 12px;
+  box-shadow: none;
+}
+[data-cthr-review="polished"] .governance-work-card:hover { background: #2b506b; }
+[data-cthr-review="polished"] .governance-work-card strong { font-size: .92rem; font-weight: 650; }
+[data-cthr-review="polished"] .governance-work-caption { font-size: .8rem; }
+[data-cthr-review="polished"] .governance-section-heading h2 { font-size: 1.16rem; font-weight: 680; }
+[data-cthr-review="polished"] .governance-kicker { font-size: .72rem; letter-spacing: .055em; }
+[data-cthr-review="polished"] :is(.governance-card, .table-card, .filters-panel, .ct-analytics-disclosure) {
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgb(23 50 77 / .04);
+}
+[data-cthr-review="polished"] .demandas-table th {
+  text-transform: none;
+  font-size: .75rem;
+  letter-spacing: 0;
+  font-weight: 680;
+}
+[data-cthr-review="polished"] .demandas-table td { font-size: .8125rem; line-height: 1.45; }
+[data-cthr-review="polished"] .limite-linhas { line-height: 1.45; }
+[data-cthr-review="polished"] .badge { letter-spacing: 0; font-weight: 620; }
+[data-cthr-review="polished"] .filter-group label { font-weight: 650; letter-spacing: 0; }
+body:has([data-cthr-review="polished"]) :is(.modal-wrapper, .drawer-content) {
+  color: #213346;
+  --text-main: #213346;
+  --text-muted: #506174;
+  --border-color: #d5e0e8;
+  --border-light: #e6edf2;
+}
+body:has([data-cthr-review="polished"]) .modal-header h2 { font-size: 1.25rem; font-weight: 680; letter-spacing: -.025em; }
+body:has([data-cthr-review="polished"]) :is(.modal-wrapper, .drawer-content) :is(.form-control, .form-select, .btn) { font-family: var(--font-family); }
+body:has([data-cthr-review="polished"]) .modal-wrapper .filter-group label { font-weight: 650; }
+body:has([data-cthr-review="polished"]) .drawer-section { border-color: #dce6ed; }
+@media (max-width: 940px) {
+  [data-cthr-review="polished"] .governance-overview { padding: 18px 14px; }
+  [data-cthr-review="polished"] .governance-header-copy h1 { font-size: 1.5rem; }
+  [data-cthr-review="polished"] .governance-dashboard { gap: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-cthr-review="polished"] .governance-dashboard { animation: none; }
+}
+
+/* Hierarquia de leitura: cabeçalho compacto, dados em primeiro plano.
+   A faixa institucional da navegação e as ações existentes são preservadas. */
+@media (min-width: 941px) {
+  [data-cthr-review="polished"] .ct-shell.app-container .institucional-bar {
+    margin-bottom: 13px; padding-block: 6px 11px;
+  }
+  [data-cthr-review="polished"] .ct-shell .title-action-row { margin-bottom: 18px; }
+  [data-cthr-review="polished"] .ct-header-workspace .title-action-row { padding-block: 3px 12px; margin-bottom: 12px; }
+  [data-cthr-review="polished"] .ct-header-dashboard .stat-card:not(.personal-workspace-card) { min-height: 111px; padding: 14px 16px; }
+  [data-cthr-review="polished"] .ct-header-dashboard .stats-grid .personal-workspace-card { min-height: 58px; }
+  [data-cthr-review="polished"] .ct-header-dashboard .urgency-legend { margin-bottom: 14px; }
+  [data-cthr-review="polished"] .ct-header-workspace .stat-card:not(.personal-workspace-card) { min-height: 76px; padding: 10px 14px; }
+  [data-cthr-review="polished"] .ct-header-workspace .urgency-legend { margin-bottom: 12px; }
+  [data-cthr-review="polished"] .carteira-context-header { padding-block: 13px; margin-bottom: 18px; }
+  [data-cthr-review="polished"] .atencao-secao { margin-bottom: 16px; }
+  [data-cthr-review="polished"] .atencao-linha-alerta { padding-block: 8px; }
+}
+
+/* Composição analítica clara, inspirada em painéis institucionais.
+   A faixa azul identifica o assunto; a área de dados permanece clara. */
+[data-cthr-review="polished"] .governance-overview {
+  padding: 0;
+  background: #fff;
+  border: 1px solid #cfdee8;
+  color: #21394d;
+  overflow: hidden;
+}
+[data-cthr-review="polished"] .governance-overview-heading {
+  margin: 0;
+  padding: clamp(16px,1.5vw,24px);
+  background: #163852;
+  align-items: center;
+}
+[data-cthr-review="polished"] .governance-overview-body {
+  padding: clamp(14px,1.5vw,24px);
+  gap: 18px;
+}
+[data-cthr-review="polished"] .governance-donut-area {
+  background: #f6f9fb;
+  border: 1px solid #dde7ee;
+  padding: 14px;
+}
+[data-cthr-review="polished"] .governance-donut-center { background: #f6f9fb; border: 2px solid #fff; }
+[data-cthr-review="polished"] .governance-donut-number { color: #163852; }
+[data-cthr-review="polished"] :is(.governance-donut-caption,.governance-donut-footnote) { color: #506174; }
+[data-cthr-review="polished"] .governance-work-card {
+  color: #20394e;
+  background: #f7fafc;
+  border: 1px solid #dce6ed;
+  min-height: 128px;
+  padding: 14px 16px;
+}
+[data-cthr-review="polished"] .governance-work-card:hover { background: #eef5f9; border-color: #a7bccb; }
+[data-cthr-review="polished"] .governance-work-card:focus-visible { outline: 3px solid #2f6fa5; outline-offset: 2px; }
+[data-cthr-review="polished"] .governance-work-card-top { margin-bottom: 4px; }
+[data-cthr-review="polished"] .governance-work-icon { width: 29px; height: 29px; background: #e5eff7; color: #2e6088; }
+[data-cthr-review="polished"] .governance-work-card--waiting .governance-work-icon { background: #eeeaf8; color: #625298; }
+[data-cthr-review="polished"] .governance-work-card--monitoring .governance-work-icon { background: #faf0df; color: #96601e; }
+[data-cthr-review="polished"] .governance-work-card--closed .governance-work-icon { background: #e7edf1; color: #526777; }
+[data-cthr-review="polished"] .governance-work-arrow { color: #526777; }
+[data-cthr-review="polished"] .governance-work-caption { color: #506174; }
+[data-cthr-review="polished"] .governance-work-number { font-size: clamp(1.65rem,2vw,2.15rem); font-weight: 680; }
+[data-cthr-review="polished"] .governance-work-card strong { margin-top: 4px; }

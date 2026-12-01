@@ -55,6 +55,8 @@ type ActiveTab = 'visao-geral' | 'demandas' | 'minhas-demandas' | 'admin';
 
 interface AppProps {
   services?: AppServices;
+  /** Injetado apenas em ambientes de revisão e teste; produção mantém telemetria. */
+  telemetry?: boolean;
 }
 
 const QUICK_FILTER_QUERY_KEYS: Record<keyof QuickFilters, string> = {
@@ -753,7 +755,7 @@ const AppContent: React.FC<AppProps> = ({ services }) => {
                 }}
               >
                 {appServices.mode === 'supabase'
-                  ? <AdminPanel perfis={perfis} demandas={demandas} onUpdatePerfil={handleUpdatePerfil} />
+                  ? <AdminPanel perfis={perfis} demandas={demandas} onUpdatePerfil={handleUpdatePerfil} repository={appServices.demandas} />
                   : <AdminPanel demandas={demandas} />}
               </ErrorBoundary>
             )}
@@ -903,8 +905,7 @@ export const App: React.FC<AppProps> = (props) => {
         {app}
       </ErrorBoundary>
       <Toaster richColors position="top-right" closeButton duration={4200} />
-      <Analytics />
-      <SpeedInsights />
+      {props.telemetry !== false && <><Analytics /><SpeedInsights /></>}
     </>
   );
 };

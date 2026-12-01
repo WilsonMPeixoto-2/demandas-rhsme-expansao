@@ -1,39 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "npm ci",
-  "git": {
-    "deploymentEnabled": true
-  },
-  "rewrites": [
-    {
-      "source": "/demandas",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/demandas/:path*",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/minhas-demandas",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/minhas-demandas/:path*",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/redefinir-senha",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/admin",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/admin/:path*",
-      "destination": "/index.html"
-    }
-  ],
+  "buildCommand": "STORYBOOK_DISABLE_TELEMETRY=1 npm run build-storybook",
+  "outputDirectory": "storybook-static",
   "headers": [
     {
       "source": "/(.*)",
@@ -44,7 +13,11 @@
         },
         {
           "key": "X-Frame-Options",
-          "value": "DENY"
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "connect-src 'self'; frame-ancestors 'self';"
         },
         {
           "key": "Referrer-Policy",

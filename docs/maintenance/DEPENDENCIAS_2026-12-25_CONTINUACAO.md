@@ -27,3 +27,10 @@ Lockfile regenerado sem force ou legacy-peer-deps; rollback por revert exclusivo
 - `@tanstack/react-table`: 9.3.1 → 9.3.8
 Sem mudança em código de produto; validar contratos e consumidores já existentes no conjunto e CI após reconciliação da pilha.
 Lockfile regenerado sem force ou legacy-peer-deps; rollback por revert exclusivo deste lote.
+
+## forms
+
+- `@hookform/resolvers`: 7.0.9 → 7.0.29
+- `react-hook-form`: 7.92.0 → 7.94.0
+Sem mudança em código de produto; validar contratos e consumidores já existentes no conjunto e CI após reconciliação da pilha.
+Lockfile regenerado sem force ou legacy-peer-deps; rollback por revert exclusivo deste lote.

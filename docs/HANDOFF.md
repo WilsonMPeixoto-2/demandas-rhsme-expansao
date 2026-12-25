@@ -1,6 +1,7 @@
 # Handoff Operacional — Central de Demandas CTRH
 
-**25/12/2026 — continuação de lotes isolados:** [registro dos lotes](maintenance/DEPENDENCIAS_2026-12-25_CONTINUACAO.md), último candidato local forms. Candidatos técnicos, sem merge/deploy; homologação e decisões pendentes.
+**25/12/2026 — continuação de lotes isolados:** [registro dos lotes](maintenance/DEPENDENCIAS_2026-12-25_CONTINUACAO.md), último candidato local router. Candidatos técnicos, sem merge/deploy; homologação e decisões pendentes.
+
 
 
 

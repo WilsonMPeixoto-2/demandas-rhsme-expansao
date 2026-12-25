@@ -34,3 +34,9 @@ Lockfile regenerado sem force ou legacy-peer-deps; rollback por revert exclusivo
 - `react-hook-form`: 7.92.0 → 7.94.0
 Sem mudança em código de produto; validar contratos e consumidores já existentes no conjunto e CI após reconciliação da pilha.
 Lockfile regenerado sem force ou legacy-peer-deps; rollback por revert exclusivo deste lote.
+
+## router
+
+- `react-router`: 8.5.3 → 8.5.5
+Sem mudança em código de produto; validar contratos e consumidores já existentes no conjunto e CI após reconciliação da pilha.
+Lockfile regenerado sem force ou legacy-peer-deps; rollback por revert exclusivo deste lote.

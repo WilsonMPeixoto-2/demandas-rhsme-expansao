@@ -1,6 +1,7 @@
 # Handoff Operacional — Central de Demandas CTRH
 
-**25/12/2026 — continuação de lotes isolados:** [registro dos lotes](maintenance/DEPENDENCIAS_2026-12-25_CONTINUACAO.md), último candidato local security-exceljs. Candidatos técnicos, sem merge/deploy; homologação e decisões pendentes.
+**25/12/2026 — continuação de lotes isolados:** [registro dos lotes](maintenance/DEPENDENCIAS_2026-12-25_CONTINUACAO.md), último candidato local supabase. Candidatos técnicos, sem merge/deploy; homologação e decisões pendentes.
+
 
 **25/12/2026 — candidato de manutenção de desenvolvimento:** [registro do lote](maintenance/DEPENDENCIAS_2026-12-25.md), base main `d1498d6`, 14 dependências diretas atualizadas e transitivos de segurança. Gates locais de lógica e build aprovados; segurança residual de ExcelJS/unzipper e glob/minimatch, homologação remota pendente. Sem merge/deploy. Próximos lotes de SDK/cache/tabela/formulário/navegação/UI devem ser isolados; preservar decisões existentes.
 

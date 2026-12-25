@@ -7,3 +7,9 @@ Rodada solicitada pelo responsável pelo produto. Candidatos empilhados, revers�
 
 Override de segurança **exclusivo** `exceljs > unzipper: 0.12.5`, fora do intervalo ^0.10.11 legado; correção do aviso Zip Slip conforme [advisory original](https://github.com/advisories/GHSA-2756-j7rr-9464). Não reduzir/sustituir ExcelJS 4.4.0. WorkbookReader streaming usa a API Parse; validar escrita/leitura normal e streaming do XLSX, auditoria e suíte exportação. Override reversível; nenhum produto ou dado alterado.
 Lockfile regenerado sem force ou legacy-peer-deps; rollback por revert exclusivo deste lote.
+
+## supabase
+
+- `@supabase/supabase-js`: 2.119.2 → 2.121.0
+Sem mudança em código de produto; validar contratos e consumidores já existentes no conjunto e CI após reconciliação da pilha.
+Lockfile regenerado sem force ou legacy-peer-deps; rollback por revert exclusivo deste lote.

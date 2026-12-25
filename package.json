@@ -41,7 +41,7 @@
     "@radix-ui/react-dropdown-menu": "2.2.1",
     "@supabase/supabase-js": "2.121.0",
     "@tanstack/react-query": "5.108.10",
-    "@tanstack/react-table": "9.3.1",
+    "@tanstack/react-table": "9.3.8",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.1",
     "exceljs": "4.4.0",

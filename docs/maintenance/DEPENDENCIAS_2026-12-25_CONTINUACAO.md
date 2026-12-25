@@ -21,3 +21,9 @@ Lockfile regenerado sem force ou legacy-peer-deps; rollback por revert exclusivo
 - `@tanstack/react-query-devtools`: 5.108.4 → 5.108.10
 Sem mudança em código de produto; validar contratos e consumidores já existentes no conjunto e CI após reconciliação da pilha.
 Lockfile regenerado sem force ou legacy-peer-deps; rollback por revert exclusivo deste lote.
+
+## table
+
+- `@tanstack/react-table`: 9.3.1 → 9.3.8
+Sem mudança em código de produto; validar contratos e consumidores já existentes no conjunto e CI após reconciliação da pilha.
+Lockfile regenerado sem force ou legacy-peer-deps; rollback por revert exclusivo deste lote.

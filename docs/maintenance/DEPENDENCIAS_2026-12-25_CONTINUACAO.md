@@ -13,3 +13,11 @@ Lockfile regenerado sem force ou legacy-peer-deps; rollback por revert exclusivo
 - `@supabase/supabase-js`: 2.119.2 → 2.121.0
 Sem mudança em código de produto; validar contratos e consumidores já existentes no conjunto e CI após reconciliação da pilha.
 Lockfile regenerado sem force ou legacy-peer-deps; rollback por revert exclusivo deste lote.
+
+## cache
+
+- `@tanstack/react-query`: 5.108.4 → 5.108.10
+- `@tanstack/eslint-plugin-query`: 5.108.4 → 5.108.10
+- `@tanstack/react-query-devtools`: 5.108.4 → 5.108.10
+Sem mudança em código de produto; validar contratos e consumidores já existentes no conjunto e CI após reconciliação da pilha.
+Lockfile regenerado sem force ou legacy-peer-deps; rollback por revert exclusivo deste lote.

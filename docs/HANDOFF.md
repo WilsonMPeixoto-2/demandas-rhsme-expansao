@@ -1,5 +1,7 @@
 # Handoff Operacional — Central de Demandas CTRH
 
+**27/12/2026 — manutenção focal de cache:** [registro do lote](maintenance/DEPENDENCIAS_2026-12-27.md). TanStack Query, Devtools e plugin ESLint alinhados em 5.108.11. Radix mantido nas versões anteriores, diante de falha em teste de sobreposição e instabilidade de execução.
+
 **25/12/2026 — continuação de lotes isolados:** [registro dos lotes](maintenance/DEPENDENCIAS_2026-12-25_CONTINUACAO.md), último candidato docgen-security (audit zero; override restrito ao Storybook). Candidatos técnicos, sem merge/deploy; homologação e decisões pendentes.
 
 

@@ -23,8 +23,12 @@ test('modal de edição permanece interativo acima do drawer', async ({ page }) 
 test('confirmação de descarte sobre edição mantém a pilha e o foco', async ({ page }) => {
   await login(page);
   await navigateUsingSiteMenu(page, /^todas as demandas$/i);
-  await page.getByRole('button', { name: /^abrir$/i }).first().click();
-  await page.getByRole('button', { name: /^editar$/i }).click();
+  const openDrawer = page.getByRole('button', { name: /^abrir$/i }).first();
+  await openDrawer.focus();
+  await openDrawer.press('Enter');
+  const edit = page.getByRole('button', { name: /^editar$/i });
+  await edit.focus();
+  await edit.press('Enter');
   const subject = page.getByLabel('Assunto', { exact: true });
   await subject.fill('Assunto alterado em cenário local');
   await page.keyboard.press('Escape');
@@ -41,13 +45,74 @@ test('confirmação de descarte sobre edição mantém a pilha e o foco', async 
   await page.keyboard.press('Escape');
   await expect(confirmation).toBeHidden();
   await expect(subject).toHaveValue('Assunto alterado em cenário local');
+  await expect(subject).toBeFocused();
   await page.getByRole('button', { name: /^cancelar$/i }).click();
   await expect(confirmation).toBeVisible();
   await confirmation.getByRole('button', { name: 'Descartar alterações', exact: true }).click();
   await expect(page.getByRole('heading', { name: /editar dados da demanda/i })).toBeHidden();
   await expect(page.getByRole('heading', { name: /processo nº/i })).toBeVisible();
+  await expect(edit).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('heading', { name: /processo nº/i })).toBeHidden();
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).pointerEvents)).not.toBe('none');
   await expect(page.locator('body')).not.toHaveAttribute('data-scroll-locked', /.+/);
+  await expect(openDrawer).toBeFocused();
+});
+
+test('nova demanda sem mudanças fecha e reabre sem confirmação indevida', async ({ page }) => {
+  await login(page);
+  const trigger = page.getByRole('button', { name: /^nova demanda$/i });
+  await trigger.focus();
+  await trigger.press('Enter');
+  const dialog = page.getByRole('dialog', { name: /^nova demanda$/i });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await expect(page.locator('body')).not.toHaveAttribute('data-scroll-locked', /.+/);
+  await expect(trigger).toBeVisible();
+  await expect(trigger).toBeFocused();
+
+  await trigger.press('Enter');
+  const type = dialog.getByLabel('Tipo', { exact: true });
+  await type.selectOption({ index: 1 });
+  await type.selectOption('');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+
+  await trigger.focus();
+  await trigger.press('Enter');
+  await dialog.getByLabel('Assunto').fill('Alteração real local');
+  await page.keyboard.press('Escape');
+  const confirm = page.getByRole('alertdialog', { name: /descartar alterações/i });
+  await expect(confirm).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(dialog.getByLabel('Assunto')).toHaveValue('Alteração real local');
+  await page.keyboard.press('Escape');
+  await confirm.getByRole('button', { name: 'Descartar alterações' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeVisible();
+  await expect(page.locator('body')).not.toHaveAttribute('data-scroll-locked', /.+/);
+});
+
+test('menu de ações devolve foco ao acionador após cancelar diálogo', async ({ page }) => {
+  await login(page);
+  await navigateUsingSiteMenu(page, /^todas as demandas$/i);
+  const trigger = page.getByRole('button', { name: /mais ações da demanda DEMO-PRO-2026-001/i });
+  await trigger.focus();
+  await trigger.press('Enter');
+  await page.getByRole('menuitem', { name: /^registrar andamento$/i }).press('Enter');
+  await expect(page.getByRole('dialog', { name: /^registrar andamento$/i })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: /^registrar andamento$/i })).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await trigger.press('Enter');
+  await page.getByRole('menuitem', { name: /^excluir$/i }).press('Enter');
+  const deleteDialog = page.getByRole('alertdialog', { name: /^excluir demanda/i });
+  await expect(deleteDialog).toBeVisible();
+  await deleteDialog.getByRole('button', { name: /^cancelar$/i }).click();
+  await expect(deleteDialog).toBeHidden();
+  await expect(trigger).toBeFocused();
 });

@@ -16,10 +16,11 @@ interface ModalEditarProps {
   demanda: Demanda;
   responsaveis: PerfilMinimo[];
   onClose: () => void;
+  returnFocusTo?: HTMLElement | null;
   onSalvar: (demandaId: number, values: EditarDemandaValues) => void | boolean | Promise<void | boolean>;
 }
 
-export const ModalEditar: React.FC<ModalEditarProps> = ({ demanda, responsaveis, onClose, onSalvar }) => {
+export const ModalEditar: React.FC<ModalEditarProps> = ({ demanda, responsaveis, onClose, returnFocusTo, onSalvar }) => {
   const [confirmClose, setConfirmClose] = useState(false);
   const responsaveisOrdenados = useMemo(
     () => [...responsaveis].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
@@ -71,7 +72,7 @@ export const ModalEditar: React.FC<ModalEditarProps> = ({ demanda, responsaveis,
 
   return (
     <>
-      <AppDialog title="Editar dados da demanda" onClose={requestClose}>
+      <AppDialog returnFocusTo={returnFocusTo} title="Editar dados da demanda" onClose={requestClose}>
         <form onSubmit={(event) => { void submit(event); }} noValidate>
           <div className="modal-body">
             <div className="form-grid-modal">
@@ -206,16 +207,15 @@ export const ModalEditar: React.FC<ModalEditarProps> = ({ demanda, responsaveis,
             </button>
           </div>
         </form>
+        <ConfirmDialog
+          open={confirmClose}
+          title="Descartar alterações?"
+          description="Há informações alteradas que ainda não foram salvas."
+          confirmLabel="Descartar alterações"
+          onConfirm={onClose}
+          onOpenChange={setConfirmClose}
+        />
       </AppDialog>
-
-      <ConfirmDialog
-        open={confirmClose}
-        title="Descartar alterações?"
-        description="Há informações alteradas que ainda não foram salvas."
-        confirmLabel="Descartar alterações"
-        onConfirm={onClose}
-        onOpenChange={setConfirmClose}
-      />
     </>
   );
 };

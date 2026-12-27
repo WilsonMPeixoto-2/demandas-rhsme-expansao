@@ -7,6 +7,7 @@ interface ModalHistoricoProps {
   demanda: Demanda;
   historico: ComentarioHistorico[];
   onClose: () => void;
+  returnFocusTo?: HTMLElement | null;
 }
 
 function badgeClass(status: string) {
@@ -18,10 +19,10 @@ function badgeClass(status: string) {
   return 'badge aguardando';
 }
 
-export const ModalHistorico: React.FC<ModalHistoricoProps> = ({ demanda, historico, onClose }) => {
+export const ModalHistorico: React.FC<ModalHistoricoProps> = ({ demanda, historico, onClose, returnFocusTo }) => {
   const historicoFiltrado = historico.filter((item) => item.demandaId === demanda.id);
   return (
-    <AppDialog title="Histórico da demanda" onClose={onClose}>
+    <AppDialog returnFocusTo={returnFocusTo} title="Histórico da demanda" onClose={onClose}>
       <div className="modal-body">
         <p className="history-process-reference">Processo {demanda.numero}</p>
         {historicoFiltrado.length > 0 ? (

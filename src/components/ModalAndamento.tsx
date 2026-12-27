@@ -12,10 +12,11 @@ import { FormError } from './ui/FormError';
 interface ModalAndamentoProps {
   demanda: Demanda;
   onClose: () => void;
+  returnFocusTo?: HTMLElement | null;
   onRegistrar: (demandaId: number, input: ProgressInput) => void | boolean | Promise<void | boolean>;
 }
 
-export function ModalAndamento({ demanda, onClose, onRegistrar }: ModalAndamentoProps) {
+export function ModalAndamento({ demanda, onClose, returnFocusTo, onRegistrar }: ModalAndamentoProps) {
   const [confirmClose, setConfirmClose] = useState(false);
   const {
     register,
@@ -45,7 +46,7 @@ export function ModalAndamento({ demanda, onClose, onRegistrar }: ModalAndamento
 
   return (
     <>
-      <AppDialog title="Registrar andamento" onClose={requestClose} contentClassName="modal-compact">
+      <AppDialog returnFocusTo={returnFocusTo} title="Registrar andamento" onClose={requestClose} contentClassName="modal-compact">
         <form onSubmit={(event) => { void submit(event); }} noValidate>
           <div className="modal-body">
             <p className="dialog-description">
@@ -115,16 +116,15 @@ export function ModalAndamento({ demanda, onClose, onRegistrar }: ModalAndamento
             </button>
           </div>
         </form>
+        <ConfirmDialog
+          open={confirmClose}
+          title="Descartar andamento?"
+          description="O trabalho realizado e a próxima providência ainda não foram registrados."
+          confirmLabel="Descartar alterações"
+          onConfirm={onClose}
+          onOpenChange={setConfirmClose}
+        />
       </AppDialog>
-
-      <ConfirmDialog
-        open={confirmClose}
-        title="Descartar andamento?"
-        description="O trabalho realizado e a próxima providência ainda não foram registrados."
-        confirmLabel="Descartar alterações"
-        onConfirm={onClose}
-        onOpenChange={setConfirmClose}
-      />
     </>
   );
 }

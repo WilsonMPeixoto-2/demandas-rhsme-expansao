@@ -215,6 +215,7 @@ export const AtencaoImediata: React.FC<AtencaoImediataProps> = ({
             <button 
               type="button" 
               className="btn-alerta-abrir"
+              data-dialog-return-key={`attention-open-${item.demanda.id}`}
               onClick={() => onOpenEditar(item.demanda)}
               title={`Abrir detalhes do processo ${item.demanda.numero}`}
             >

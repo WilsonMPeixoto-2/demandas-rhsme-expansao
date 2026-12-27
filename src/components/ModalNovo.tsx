@@ -16,10 +16,11 @@ import { classificacaoValues } from '../constants/demandaOptions';
 interface ModalNovoProps {
   responsaveis: PerfilMinimo[];
   onClose: () => void;
+  returnFocusTo?: HTMLElement | null;
   onSalvar: (demanda: DemandaFormValues) => void | Promise<void>;
 }
 
-export const ModalNovo: React.FC<ModalNovoProps> = ({ responsaveis, onClose, onSalvar }) => {
+export const ModalNovo: React.FC<ModalNovoProps> = ({ responsaveis, onClose, returnFocusTo, onSalvar }) => {
   const [confirmClose, setConfirmClose] = useState(false);
   const [deadlineRequiredAlert, setDeadlineRequiredAlert] = useState(false);
   const responsaveisOrdenados = useMemo(
@@ -54,6 +55,7 @@ export const ModalNovo: React.FC<ModalNovoProps> = ({ responsaveis, onClose, onS
       proximaAcaoJustificativa: '',
     },
   });
+  const emptyAsUndefined = (value: string) => value === '' ? undefined : value;
   const limite1State = watch('limite1Situacao');
   const limite2State = (watch('limite2Situacao') ?? 'nao_informado') as DeadlineState;
   const selectedStatus = watch('status');
@@ -82,14 +84,14 @@ export const ModalNovo: React.FC<ModalNovoProps> = ({ responsaveis, onClose, onS
 
   return (
     <>
-      <AppDialog title="Nova Demanda" onClose={requestClose}>
+      <AppDialog returnFocusTo={returnFocusTo} title="Nova Demanda" onClose={requestClose}>
         <form onSubmit={(event) => { void submit(event); }} noValidate>
           <div className="modal-body">
             <div className="form-grid-modal">
               <div className="input-container-floating col-full">
                 <select
                   id="novo-tipo"
-                  {...register('tipo')}
+                  {...register('tipo', { setValueAs: emptyAsUndefined })}
                   className={errors.tipo ? 'field-invalid' : ''}
                   aria-invalid={Boolean(errors.tipo)}
                   aria-describedby={errors.tipo ? 'novo-tipo-error' : undefined}
@@ -168,7 +170,7 @@ export const ModalNovo: React.FC<ModalNovoProps> = ({ responsaveis, onClose, onS
                 )}
               />
 
-              <input type="hidden" {...register('limite2Situacao')} />
+              <input type="hidden" {...register('limite2Situacao', { setValueAs: emptyAsUndefined })} />
               <Controller
                 name="limite2"
                 control={control}
@@ -191,7 +193,7 @@ export const ModalNovo: React.FC<ModalNovoProps> = ({ responsaveis, onClose, onS
               <div className="input-container-floating col-full">
                 <select
                   id="novo-status"
-                  {...register('status')}
+                  {...register('status', { setValueAs: emptyAsUndefined })}
                   className={errors.status ? 'field-invalid' : ''}
                   aria-invalid={Boolean(errors.status)}
                   aria-describedby={errors.status ? 'novo-status-error' : undefined}
@@ -281,23 +283,22 @@ export const ModalNovo: React.FC<ModalNovoProps> = ({ responsaveis, onClose, onS
             </button>
           </div>
         </form>
+        <InfoDialog
+          open={deadlineRequiredAlert}
+          title="Prazo interno obrigatório"
+          description="Toda nova demanda deve possuir um prazo interno definido. Informe a data antes de salvar o cadastro."
+          onOpenChange={setDeadlineRequiredAlert}
+        />
+
+        <ConfirmDialog
+          open={confirmClose}
+          title="Descartar alterações?"
+          description="Os dados preenchidos ainda não foram salvos. Ao sair, essas alterações serão perdidas."
+          confirmLabel="Descartar alterações"
+          onConfirm={onClose}
+          onOpenChange={setConfirmClose}
+        />
       </AppDialog>
-
-      <InfoDialog
-        open={deadlineRequiredAlert}
-        title="Prazo interno obrigatório"
-        description="Toda nova demanda deve possuir um prazo interno definido. Informe a data antes de salvar o cadastro."
-        onOpenChange={setDeadlineRequiredAlert}
-      />
-
-      <ConfirmDialog
-        open={confirmClose}
-        title="Descartar alterações?"
-        description="Os dados preenchidos ainda não foram salvos. Ao sair, essas alterações serão perdidas."
-        confirmLabel="Descartar alterações"
-        onConfirm={onClose}
-        onOpenChange={setConfirmClose}
-      />
     </>
   );
 };

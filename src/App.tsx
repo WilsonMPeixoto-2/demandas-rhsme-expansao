@@ -244,6 +244,9 @@ const AppContent: React.FC<AppProps> = ({ services }) => {
   }, [data.loading, isDemandWorkspace, searchFocusRequested]);
 
   const [modalNovoAberto, setModalNovoAberto] = useState(false);
+  const [modalOpener, setModalOpener] = useState<HTMLElement | null>(null);
+  const [drawerOpener, setDrawerOpener] = useState<HTMLElement | null>(null);
+  const rememberModalOpener = (opener?: HTMLElement | null) => setModalOpener(opener ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null));
   const [demandaSelecionada, setDemandaSelecionada] = useState<Demanda | null>(null);
   const [modalEditarAberto, setModalEditarAberto] = useState(false);
   const [modalAndamentoAberto, setModalAndamentoAberto] = useState(false);
@@ -286,6 +289,7 @@ const AppContent: React.FC<AppProps> = ({ services }) => {
   }, [demandas, location.pathname, navigate, searchParams]);
 
   const openDemand = (demanda: Demanda) => {
+    setDrawerOpener(document.activeElement instanceof HTMLElement ? document.activeElement : null);
     setDemandaSelecionada(demanda);
     void navigate({ pathname: `${currentWorkspacePath}/${demanda.id}`, search: searchParams.toString() });
   };
@@ -608,6 +612,100 @@ const AppContent: React.FC<AppProps> = ({ services }) => {
   else if (data.error) connectionStatus = 'offline';
   else if (data.loading) connectionStatus = 'connecting';
 
+  const demandDialogs = (
+    <>
+        {modalEditarAberto && demandaSelecionada && (
+          <ModalEditar
+            returnFocusTo={modalOpener}
+            demanda={demandaSelecionada}
+            responsaveis={responsaveisDisponiveis}
+            onClose={() => {
+              setModalEditarAberto(false);
+              if (!drawerAberto) setDemandaSelecionada(null);
+            }}
+            onSalvar={async (id, values) => {
+              const current = demandas.find((demanda) => demanda.id === id);
+              if (!current || !await handleSalvarEdicaoDemanda(id, values)) return;
+              const selected = findResponsavel(values.responsavelId);
+              const preserveLegacy = !current.responsavelId && !values.responsavelId;
+              setModalEditarAberto(false);
+              if (drawerAberto) {
+                setDemandaSelecionada((previous) => previous ? {
+                  ...previous,
+                  assunto: values.assunto,
+                  responsavelId: selected?.id ?? null,
+                  responsavel: selected?.nome ?? (preserveLegacy ? current.responsavel : ''),
+                  limite1: values.limite1,
+                  limite1Situacao: values.limite1Situacao,
+                  limite2: values.limite2,
+                  limite2Situacao: values.limite2Situacao,
+                  setor: values.setor,
+                } : null);
+              } else setDemandaSelecionada(null);
+            }}
+          />
+        )}
+
+        {modalStatusAberto && demandaSelecionada && (
+          <ModalStatus
+            returnFocusTo={modalOpener}
+            demanda={demandaSelecionada}
+            onClose={() => {
+              setModalStatusAberto(false);
+              if (!drawerAberto) setDemandaSelecionada(null);
+            }}
+            onAtualizar={async (id, input) => {
+              if (!await handleAtualizarStatus(id, input)) return;
+              setModalStatusAberto(false);
+              if (drawerAberto) {
+                setDemandaSelecionada((previous) => previous ? {
+                  ...previous,
+                  status: input.status,
+                  proximaAcao: input.status === 'Encerrado' ? '' : input.proximaAcao,
+                  proximaAcaoEm: input.status === 'Encerrado' ? '' : input.proximaAcaoEm,
+                } : null);
+              } else setDemandaSelecionada(null);
+            }}
+          />
+        )}
+
+        {modalAndamentoAberto && demandaSelecionada && (
+          <ModalAndamento
+            returnFocusTo={modalOpener}
+            demanda={demandaSelecionada}
+            onClose={() => {
+              setModalAndamentoAberto(false);
+              if (!drawerAberto) setDemandaSelecionada(null);
+            }}
+            onRegistrar={async (id, input) => {
+              if (!await handleRegistrarAndamento(id, input)) return;
+              setModalAndamentoAberto(false);
+              if (drawerAberto) {
+                setDemandaSelecionada((previous) => previous ? {
+                  ...previous,
+                  proximaAcao: input.proximaAcao,
+                  proximaAcaoEm: input.proximaAcaoEm,
+                } : null);
+              } else setDemandaSelecionada(null);
+            }}
+          />
+        )}
+
+        {modalHistoricoAberto && demandaSelecionada && (
+          <ModalHistorico
+            returnFocusTo={modalOpener}
+            demanda={demandaSelecionada}
+            historico={historico}
+            onClose={() => {
+              setModalHistoricoAberto(false);
+              if (!drawerAberto) setDemandaSelecionada(null);
+            }}
+          />
+        )}
+
+    </>
+  );
+
   return (
     <Suspense fallback={activeTab === 'admin' ? <AdminSkeleton /> : isDemandWorkspace ? <TableSkeleton /> : null}>
       <div className="app-container ct-shell">
@@ -618,7 +716,7 @@ const AppContent: React.FC<AppProps> = ({ services }) => {
           userEmail={userEmail}
           demandas={workspaceDemandas}
           onLogout={() => { void handleLogout(); }}
-          onOpenNovo={() => setModalNovoAberto(true)}
+          onOpenNovo={() => { rememberModalOpener(); setModalNovoAberto(true); }}
           onExportExcel={() => { void handleExportExcel(); }}
           onOpenMinhasDemandas={() => navigateToWorkspace('meu')}
           personalWorkspaceActive={activeTab === 'minhas-demandas'}
@@ -724,16 +822,19 @@ const AppContent: React.FC<AppProps> = ({ services }) => {
                     canEdit={canEdit}
                     canDelete={canDelete}
                     onOpenEditar={openDemand}
-                    onOpenProgress={(demanda) => {
+                    onOpenProgress={(demanda, opener) => {
                       setDemandaSelecionada(demanda);
+                      rememberModalOpener(opener);
                       setModalAndamentoAberto(true);
                     }}
-                    onOpenStatus={(demanda) => {
+                    onOpenStatus={(demanda, opener) => {
                       setDemandaSelecionada(demanda);
+                      rememberModalOpener(opener);
                       setModalStatusAberto(true);
                     }}
-                    onOpenHistorico={(demanda) => {
+                    onOpenHistorico={(demanda, opener) => {
                       setDemandaSelecionada(demanda);
+                      rememberModalOpener(opener);
                       setModalHistoricoAberto(true);
                     }}
                     onExcluir={handleExcluirDemanda}
@@ -762,96 +863,14 @@ const AppContent: React.FC<AppProps> = ({ services }) => {
 
         {modalNovoAberto && (
           <ModalNovo
+            returnFocusTo={modalOpener}
             responsaveis={responsaveisDisponiveis}
             onClose={() => setModalNovoAberto(false)}
             onSalvar={handleSalvarNovaDemanda}
           />
         )}
 
-        {modalEditarAberto && demandaSelecionada && (
-          <ModalEditar
-            demanda={demandaSelecionada}
-            responsaveis={responsaveisDisponiveis}
-            onClose={() => {
-              setModalEditarAberto(false);
-              if (!drawerAberto) setDemandaSelecionada(null);
-            }}
-            onSalvar={async (id, values) => {
-              const current = demandas.find((demanda) => demanda.id === id);
-              if (!current || !await handleSalvarEdicaoDemanda(id, values)) return;
-              const selected = findResponsavel(values.responsavelId);
-              const preserveLegacy = !current.responsavelId && !values.responsavelId;
-              setModalEditarAberto(false);
-              if (drawerAberto) {
-                setDemandaSelecionada((previous) => previous ? {
-                  ...previous,
-                  assunto: values.assunto,
-                  responsavelId: selected?.id ?? null,
-                  responsavel: selected?.nome ?? (preserveLegacy ? current.responsavel : ''),
-                  limite1: values.limite1,
-                  limite1Situacao: values.limite1Situacao,
-                  limite2: values.limite2,
-                  limite2Situacao: values.limite2Situacao,
-                  setor: values.setor,
-                } : null);
-              } else setDemandaSelecionada(null);
-            }}
-          />
-        )}
-
-        {modalStatusAberto && demandaSelecionada && (
-          <ModalStatus
-            demanda={demandaSelecionada}
-            onClose={() => {
-              setModalStatusAberto(false);
-              if (!drawerAberto) setDemandaSelecionada(null);
-            }}
-            onAtualizar={async (id, input) => {
-              if (!await handleAtualizarStatus(id, input)) return;
-              setModalStatusAberto(false);
-              if (drawerAberto) {
-                setDemandaSelecionada((previous) => previous ? {
-                  ...previous,
-                  status: input.status,
-                  proximaAcao: input.status === 'Encerrado' ? '' : input.proximaAcao,
-                  proximaAcaoEm: input.status === 'Encerrado' ? '' : input.proximaAcaoEm,
-                } : null);
-              } else setDemandaSelecionada(null);
-            }}
-          />
-        )}
-
-        {modalAndamentoAberto && demandaSelecionada && (
-          <ModalAndamento
-            demanda={demandaSelecionada}
-            onClose={() => {
-              setModalAndamentoAberto(false);
-              if (!drawerAberto) setDemandaSelecionada(null);
-            }}
-            onRegistrar={async (id, input) => {
-              if (!await handleRegistrarAndamento(id, input)) return;
-              setModalAndamentoAberto(false);
-              if (drawerAberto) {
-                setDemandaSelecionada((previous) => previous ? {
-                  ...previous,
-                  proximaAcao: input.proximaAcao,
-                  proximaAcaoEm: input.proximaAcaoEm,
-                } : null);
-              } else setDemandaSelecionada(null);
-            }}
-          />
-        )}
-
-        {modalHistoricoAberto && demandaSelecionada && (
-          <ModalHistorico
-            demanda={demandaSelecionada}
-            historico={historico}
-            onClose={() => {
-              setModalHistoricoAberto(false);
-              if (!drawerAberto) setDemandaSelecionada(null);
-            }}
-          />
-        )}
+        {!drawerAberto && demandDialogs}
 
         <ErrorBoundary
           title="Não foi possível abrir o prontuário"
@@ -866,6 +885,7 @@ const AppContent: React.FC<AppProps> = ({ services }) => {
           }}
         >
           <DemandDetailDrawer
+            returnFocusTo={drawerOpener}
             demanda={demandaSelecionada}
             historico={historico}
             open={drawerAberto}
@@ -875,10 +895,12 @@ const AppContent: React.FC<AppProps> = ({ services }) => {
               setDrawerAberto(false);
               setDemandaSelecionada(null);
             }}
-            onEdit={() => setModalEditarAberto(true)}
-            onProgress={() => setModalAndamentoAberto(true)}
-            onStatus={() => setModalStatusAberto(true)}
-          />
+            onEdit={() => { rememberModalOpener(); setModalEditarAberto(true); }}
+            onProgress={() => { rememberModalOpener(); setModalAndamentoAberto(true); }}
+            onStatus={() => { rememberModalOpener(); setModalStatusAberto(true); }}
+          >
+            {drawerAberto && demandDialogs}
+          </DemandDetailDrawer>
         </ErrorBoundary>
         </div>
       </div>

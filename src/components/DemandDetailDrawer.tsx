@@ -1,3 +1,4 @@
+import { useDialogFocusReturn } from './ui/useDialogFocusReturn';
 import * as Dialog from '@radix-ui/react-dialog';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { ReactNode } from 'react';
@@ -11,6 +12,8 @@ interface DemandDetailDrawerProps {
   historico: ComentarioHistorico[];
   open: boolean;
   nestedDialogOpen?: boolean;
+  children?: ReactNode;
+  returnFocusTo?: HTMLElement | null;
   canEdit: boolean;
   onClose: () => void;
   onEdit: () => void;
@@ -40,6 +43,8 @@ export function DemandDetailDrawer({
   historico,
   open,
   nestedDialogOpen = false,
+  children,
+  returnFocusTo,
   canEdit,
   onClose,
   onEdit,
@@ -47,6 +52,7 @@ export function DemandDetailDrawer({
   onStatus,
 }: DemandDetailDrawerProps) {
   const reduceMotion = useReducedMotion();
+  const focusReturn = useDialogFocusReturn(returnFocusTo);
   if (!demanda) return null;
   const closed = isClosed(demanda);
   const history = historico.filter((item) => item.demandaId === demanda.id);
@@ -67,7 +73,7 @@ export function DemandDetailDrawer({
                 transition={{ duration: 0.16 }}
               />
             </Dialog.Overlay>
-            <Dialog.Content asChild forceMount>
+            <Dialog.Content {...focusReturn} asChild forceMount>
               <motion.aside
                 className="drawer-content"
                 initial={reduceMotion ? false : { x: 28, opacity: 0 }}
@@ -193,6 +199,7 @@ export function DemandDetailDrawer({
                   {canEdit && <button type="button" className="btn btn-secondary-outline" onClick={onEdit}><i className="fa-solid fa-pen-to-square" aria-hidden="true" /> Editar</button>}
                   <Dialog.Close asChild><button type="button" className="btn btn-primary"><i className="fa-solid fa-check" aria-hidden="true" /> Fechar</button></Dialog.Close>
                 </div>
+                {children}
               </motion.aside>
             </Dialog.Content>
           </Dialog.Portal>

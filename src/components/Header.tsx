@@ -171,7 +171,7 @@ export const Header: React.FC<HeaderProps> = ({
             <i className={`fa-solid ${activeAreaPresentation.icon}`} />
           </div>
           <div className="governance-header-copy">
-            <h1>{activeAreaPresentation.title}</h1>
+            <h1 tabIndex={-1} data-dialog-focus-fallback>{activeAreaPresentation.title}</h1>
             <p className="header-subtitle">{activeAreaPresentation.description}</p>
           </div>
         </div>

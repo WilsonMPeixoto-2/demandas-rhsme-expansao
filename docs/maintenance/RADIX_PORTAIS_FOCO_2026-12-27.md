@@ -11,7 +11,7 @@ Base main `5bfc36248515ed591e4a8092b1cc1a345cc074c2`, PR #271 (TanStack já inte
 
 ## Alteração
 
-Modais contextuais de demanda renderizados como descendentes do conteúdo do drawer quando ele está aberto e no fluxo original independente quando chamados pela tabela. Confirmações e aviso de prazo pertencem ao AppDialog que os abriu. Portais continuam montados no body; não houve alteração de aparência ou supressão de modal/trap. Drawer conserva AnimatePresence, transição e forceMount; a evidência isolada não atribuiu o problema a essa implementação.
+Modais contextuais de demanda renderizados como descendentes do conteúdo do drawer quando ele está aberto e no fluxo original independente quando chamados pela tabela. Confirmações e aviso de prazo pertencem ao AppDialog que os abriu. Portais continuam montados no body; não houve alteração de aparência ou supressão de modal/trap. Atalho Ctrl+K fica restrito à interface sem modal/drawer ativo. O proprietário lógico do modal é fixado na abertura, preservando formulário não salvo quando Back/Forward muda a rota; a seleção só acompanha a nova rota após resolver o modal. Drawer conserva AnimatePresence, transição e forceMount; a evidência isolada não atribuiu o problema a essa implementação.
 
 ## Evidências e rollback
 

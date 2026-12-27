@@ -216,10 +216,31 @@ const AppContent: React.FC<AppProps> = ({ services }) => {
   const [recentSearches, setRecentSearches] = useState(() => loadRecentSearches());
   const [searchFocusRequested, setSearchFocusRequested] = useState(false);
 
+  const [modalNovoAberto, setModalNovoAberto] = useState(false);
+  const [modalOpener, setModalOpener] = useState<HTMLElement | null>(null);
+  const [modalOriginDrawer, setModalOriginDrawer] = useState(false);
+  const [drawerOpener, setDrawerOpener] = useState<HTMLElement | null>(null);
+  const rememberModalOpener = (opener?: HTMLElement | null, fromDrawer = false) => {
+    setModalOpener(opener ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null));
+    setModalOriginDrawer(fromDrawer);
+  };
+  const [demandaSelecionada, setDemandaSelecionada] = useState<Demanda | null>(null);
+  const [modalEditarAberto, setModalEditarAberto] = useState(false);
+  const [modalAndamentoAberto, setModalAndamentoAberto] = useState(false);
+  const [modalStatusAberto, setModalStatusAberto] = useState(false);
+  const [modalHistoricoAberto, setModalHistoricoAberto] = useState(false);
+  const [exportandoExcel, setExportandoExcel] = useState(false);
+  const drawerBloqueadoPorModal = modalEditarAberto || modalAndamentoAberto || modalStatusAberto || modalHistoricoAberto;
+
+  // Keep modal ownership stable during browser Back/Forward; a dirty form must not remount.
+  const drawerPresented = drawerBloqueadoPorModal ? modalOriginDrawer : drawerAberto;
+
   useEffect(() => {
     const handleSearchShortcut = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 'k') return;
       event.preventDefault();
+      if (drawerPresented || modalNovoAberto || drawerBloqueadoPorModal ||
+          document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]')) return;
       setSearchFocusRequested(true);
       void navigate({
         pathname: activeTab === 'minhas-demandas' ? '/minhas-demandas' : '/demandas',
@@ -229,7 +250,7 @@ const AppContent: React.FC<AppProps> = ({ services }) => {
 
     window.addEventListener('keydown', handleSearchShortcut);
     return () => window.removeEventListener('keydown', handleSearchShortcut);
-  }, [activeTab, navigate, searchParams]);
+  }, [activeTab, navigate, searchParams, drawerPresented, modalNovoAberto, drawerBloqueadoPorModal]);
 
   useEffect(() => {
     if (!searchFocusRequested || !isDemandWorkspace || data.loading) return;
@@ -243,17 +264,6 @@ const AppContent: React.FC<AppProps> = ({ services }) => {
     return () => window.cancelAnimationFrame(frame);
   }, [data.loading, isDemandWorkspace, searchFocusRequested]);
 
-  const [modalNovoAberto, setModalNovoAberto] = useState(false);
-  const [modalOpener, setModalOpener] = useState<HTMLElement | null>(null);
-  const [drawerOpener, setDrawerOpener] = useState<HTMLElement | null>(null);
-  const rememberModalOpener = (opener?: HTMLElement | null) => setModalOpener(opener ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null));
-  const [demandaSelecionada, setDemandaSelecionada] = useState<Demanda | null>(null);
-  const [modalEditarAberto, setModalEditarAberto] = useState(false);
-  const [modalAndamentoAberto, setModalAndamentoAberto] = useState(false);
-  const [modalStatusAberto, setModalStatusAberto] = useState(false);
-  const [modalHistoricoAberto, setModalHistoricoAberto] = useState(false);
-  const [exportandoExcel, setExportandoExcel] = useState(false);
-  const drawerBloqueadoPorModal = modalEditarAberto || modalAndamentoAberto || modalStatusAberto || modalHistoricoAberto;
 
   useEffect(() => {
     if (
@@ -279,14 +289,14 @@ const AppContent: React.FC<AppProps> = ({ services }) => {
 
   useEffect(() => {
     const match = /^\/(demandas|minhas-demandas)\/(\d+)$/.exec(location.pathname);
-    if (!match || demandas.length === 0) return;
+    if (!match || demandas.length === 0 || drawerBloqueadoPorModal) return;
     const selected = demandas.find((demanda) => demanda.id === Number(match[2]));
     if (selected) setDemandaSelecionada(selected);
     else {
       toast.error('A demanda informada não foi encontrada.');
       void navigate({ pathname: `/${match[1]}`, search: searchParams.toString() }, { replace: true });
     }
-  }, [demandas, location.pathname, navigate, searchParams]);
+  }, [demandas, location.pathname, navigate, searchParams, drawerBloqueadoPorModal]);
 
   const openDemand = (demanda: Demanda) => {
     setDrawerOpener(document.activeElement instanceof HTMLElement ? document.activeElement : null);
@@ -870,7 +880,7 @@ const AppContent: React.FC<AppProps> = ({ services }) => {
           />
         )}
 
-        {!drawerAberto && demandDialogs}
+        {!drawerPresented && demandDialogs}
 
         <ErrorBoundary
           title="Não foi possível abrir o prontuário"
@@ -888,18 +898,18 @@ const AppContent: React.FC<AppProps> = ({ services }) => {
             returnFocusTo={drawerOpener}
             demanda={demandaSelecionada}
             historico={historico}
-            open={drawerAberto}
+            open={drawerPresented}
             nestedDialogOpen={drawerBloqueadoPorModal}
             canEdit={canEdit}
             onClose={() => {
               setDrawerAberto(false);
               setDemandaSelecionada(null);
             }}
-            onEdit={() => { rememberModalOpener(); setModalEditarAberto(true); }}
-            onProgress={() => { rememberModalOpener(); setModalAndamentoAberto(true); }}
-            onStatus={() => { rememberModalOpener(); setModalStatusAberto(true); }}
+            onEdit={() => { rememberModalOpener(undefined, true); setModalEditarAberto(true); }}
+            onProgress={() => { rememberModalOpener(undefined, true); setModalAndamentoAberto(true); }}
+            onStatus={() => { rememberModalOpener(undefined, true); setModalStatusAberto(true); }}
           >
-            {drawerAberto && demandDialogs}
+            {drawerPresented && demandDialogs}
           </DemandDetailDrawer>
         </ErrorBoundary>
         </div>

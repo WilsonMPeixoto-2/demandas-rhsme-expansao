@@ -115,4 +115,38 @@ test('menu de ações devolve foco ao acionador após cancelar diálogo', async 
   await deleteDialog.getByRole('button', { name: /^cancelar$/i }).click();
   await expect(deleteDialog).toBeHidden();
   await expect(trigger).toBeFocused();
+  // Only the local demo fixture; no real data or deployment is touched.
+  await expect(page.getByText('Modo de demonstração', { exact: true })).toBeVisible();
+  await trigger.press('Enter');
+  await page.getByRole('menuitem', { name: /^excluir$/i }).press('Enter');
+  await deleteDialog.getByLabel('Motivo da exclusão').fill('Teste local de retorno de foco');
+  await deleteDialog.getByRole('button', { name: /^excluir da carteira$/i }).click();
+  await expect(deleteDialog).toBeHidden();
+  await expect(trigger).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Carteira da equipe', exact: true })).toBeFocused();
+});
+
+test('atalho e histórico do navegador não descartam edição aberta no prontuário', async ({ page }) => {
+  await login(page);
+  await navigateUsingSiteMenu(page, /^todas as demandas$/i);
+  const row = page.getByRole('row').nth(1);
+  await row.getByRole('button', { name: /^abrir$/i }).click();
+  const drawerUrl = page.url();
+  await page.getByRole('button', { name: /^editar$/i }).click();
+  const subject = page.getByLabel('Assunto', { exact: true });
+  await subject.fill('Edição preservada ao navegar');
+  await page.keyboard.press('Control+k');
+  await expect(page).toHaveURL(drawerUrl);
+  await expect(subject).toHaveValue('Edição preservada ao navegar');
+  await page.goBack();
+  await expect(page).toHaveURL(/\/demandas(?:\?|$)/);
+  await expect(subject).toHaveValue('Edição preservada ao navegar');
+  await page.goForward();
+  await expect(page).toHaveURL(drawerUrl);
+  await expect(subject).toHaveValue('Edição preservada ao navegar');
+  await page.keyboard.press('Escape');
+  await page.getByRole('alertdialog').getByRole('button', { name: /descartar alterações/i }).click();
+  await expect(page.getByRole('heading', { name: /processo nº/i })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('heading', { name: /processo nº/i })).toBeHidden();
 });

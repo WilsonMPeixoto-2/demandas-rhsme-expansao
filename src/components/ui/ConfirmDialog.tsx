@@ -1,3 +1,4 @@
+import { useDialogFocusReturn } from './useDialogFocusReturn';
 import * as AlertDialog from '@radix-ui/react-alert-dialog';
 
 interface ConfirmDialogProps {
@@ -21,11 +22,12 @@ export function ConfirmDialog({
   onConfirm,
   onOpenChange,
 }: ConfirmDialogProps) {
+  const focusReturn = useDialogFocusReturn();
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="modal-overlay radix-overlay" />
-        <AlertDialog.Content className="modal-wrapper radix-alert-content" role="alertdialog">
+        <AlertDialog.Content {...focusReturn} className="modal-wrapper radix-alert-content" role="alertdialog">
           <div className="modal-header">
             <AlertDialog.Title asChild><h2>{title}</h2></AlertDialog.Title>
           </div>

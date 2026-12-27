@@ -66,12 +66,15 @@ describe('DemandasTable', () => {
       canEdit
       canDelete
     />);
-    await user.click(screen.getByRole('button', { name: /registrar andamento da demanda sme-001/i }));
-    await user.click(screen.getByRole('button', { name: /alterar status da demanda sme-001/i }));
-    await user.click(screen.getByRole('button', { name: /histórico da demanda sme-001/i }));
-    expect(onOpenProgress).toHaveBeenCalledWith(demanda);
-    expect(onOpenStatus).toHaveBeenCalledWith(demanda);
-    expect(onOpenHistorico).toHaveBeenCalledWith(demanda);
+    const progress = screen.getByRole('button', { name: /registrar andamento da demanda sme-001/i });
+    const status = screen.getByRole('button', { name: /alterar status da demanda sme-001/i });
+    const history = screen.getByRole('button', { name: /histórico da demanda sme-001/i });
+    await user.click(progress);
+    await user.click(status);
+    await user.click(history);
+    expect(onOpenProgress).toHaveBeenCalledWith(demanda, progress);
+    expect(onOpenStatus).toHaveBeenCalledWith(demanda, status);
+    expect(onOpenHistorico).toHaveBeenCalledWith(demanda, history);
   });
 
   it('não oferece exclusão quando o perfil não possui permissão administrativa', async () => {

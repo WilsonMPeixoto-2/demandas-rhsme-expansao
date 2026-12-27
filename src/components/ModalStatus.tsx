@@ -12,10 +12,11 @@ import { FormError } from './ui/FormError';
 interface ModalStatusProps {
   demanda: Demanda;
   onClose: () => void;
+  returnFocusTo?: HTMLElement | null;
   onAtualizar: (demandaId: number, input: StatusTransitionInput) => void | boolean | Promise<void | boolean>;
 }
 
-export const ModalStatus: React.FC<ModalStatusProps> = ({ demanda, onClose, onAtualizar }) => {
+export const ModalStatus: React.FC<ModalStatusProps> = ({ demanda, onClose, returnFocusTo, onAtualizar }) => {
   const [confirmClose, setConfirmClose] = useState(false);
   const reopening = demanda.status === 'Encerrado';
   const availableStatuses = statusValues.filter((status) => status !== demanda.status);
@@ -48,7 +49,7 @@ export const ModalStatus: React.FC<ModalStatusProps> = ({ demanda, onClose, onAt
 
   return (
     <>
-      <AppDialog title={reopening ? 'Reabrir demanda' : 'Alterar status'} onClose={requestClose} contentClassName="modal-compact">
+      <AppDialog returnFocusTo={returnFocusTo} title={reopening ? 'Reabrir demanda' : 'Alterar status'} onClose={requestClose} contentClassName="modal-compact">
         <form onSubmit={(event) => { void submit(event); }} noValidate>
           <div className="modal-body">
             <div className="form-stack">
@@ -138,16 +139,15 @@ export const ModalStatus: React.FC<ModalStatusProps> = ({ demanda, onClose, onAt
             </button>
           </div>
         </form>
+        <ConfirmDialog
+          open={confirmClose}
+          title={reopening ? 'Descartar reabertura?' : 'Descartar alteração de status?'}
+          description="O status, o comentário ou a próxima providência ainda não foram registrados."
+          confirmLabel="Descartar alterações"
+          onConfirm={onClose}
+          onOpenChange={setConfirmClose}
+        />
       </AppDialog>
-
-      <ConfirmDialog
-        open={confirmClose}
-        title={reopening ? 'Descartar reabertura?' : 'Descartar alteração de status?'}
-        description="O status, o comentário ou a próxima providência ainda não foram registrados."
-        confirmLabel="Descartar alterações"
-        onConfirm={onClose}
-        onOpenChange={setConfirmClose}
-      />
     </>
   );
 };

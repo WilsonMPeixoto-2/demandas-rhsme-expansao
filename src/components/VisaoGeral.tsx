@@ -319,7 +319,7 @@ export const VisaoGeral: React.FC<VisaoGeralProps> = ({
                       <span className="timeline-event-type">{item.presentation.label}</span>
                       <span className="timeline-setor"><i className="fa-solid fa-building" />{item.setor || 'CTRH'}</span>
                       {item.demanda && (
-                        <button type="button" className="governance-open-link" onClick={() => onOpenEditar(item.demanda!)} title="Abrir detalhes do processo">
+                        <button type="button" className="governance-open-link" data-dialog-return-key={`history-open-${item.id}`} onClick={() => onOpenEditar(item.demanda!)} title="Abrir detalhes do processo">
                           Ver processo <i className="fa-solid fa-arrow-up-right-from-square" />
                         </button>
                       )}

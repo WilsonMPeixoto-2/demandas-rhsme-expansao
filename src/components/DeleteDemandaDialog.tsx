@@ -1,3 +1,4 @@
+import { useDialogFocusReturn } from './ui/useDialogFocusReturn';
 import * as AlertDialog from '@radix-ui/react-alert-dialog';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -7,15 +8,18 @@ import { FormError } from './ui/FormError';
 
 interface DeleteDemandaDialogProps {
   demanda: Demanda | null;
+  returnFocusTo?: HTMLElement | null;
   onOpenChange: (open: boolean) => void;
   onConfirm: (demandaId: number, input: DeleteDemandaInput) => void | Promise<void>;
 }
 
 export function DeleteDemandaDialog({
   demanda,
+  returnFocusTo,
   onOpenChange,
   onConfirm,
 }: DeleteDemandaDialogProps) {
+  const focusReturn = useDialogFocusReturn(returnFocusTo);
   const {
     register,
     handleSubmit,
@@ -41,7 +45,7 @@ export function DeleteDemandaDialog({
     <AlertDialog.Root open={Boolean(demanda)} onOpenChange={(open) => { if (!open) close(); }}>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="modal-overlay radix-overlay" />
-        <AlertDialog.Content className="modal-wrapper radix-alert-content" role="alertdialog">
+        <AlertDialog.Content {...focusReturn} className="modal-wrapper radix-alert-content" role="alertdialog">
           <form onSubmit={(event) => { void submit(event); }} noValidate>
             <div className="modal-header">
               <AlertDialog.Title asChild><h2>Excluir demanda?</h2></AlertDialog.Title>

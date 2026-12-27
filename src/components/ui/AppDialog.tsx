@@ -1,8 +1,10 @@
+import { useDialogFocusReturn } from './useDialogFocusReturn';
 import type { ReactNode } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 
 interface AppDialogProps {
   open?: boolean;
+  returnFocusTo?: HTMLElement | null;
   title: string;
   description?: string;
   onClose: () => void;
@@ -13,6 +15,7 @@ interface AppDialogProps {
 
 export function AppDialog({
   open = true,
+  returnFocusTo,
   title,
   description,
   onClose,
@@ -20,11 +23,12 @@ export function AppDialog({
   footer,
   contentClassName = '',
 }: AppDialogProps) {
+  const focusReturn = useDialogFocusReturn(returnFocusTo);
   return (
     <Dialog.Root open={open} onOpenChange={(nextOpen) => { if (!nextOpen) onClose(); }}>
       <Dialog.Portal>
         <Dialog.Overlay className="modal-overlay radix-overlay" />
-        <Dialog.Content className={`modal-wrapper radix-dialog-content ${contentClassName}`.trim()}>
+        <Dialog.Content {...focusReturn} className={`modal-wrapper radix-dialog-content ${contentClassName}`.trim()}>
           <div className="modal-header">
             <div>
               <Dialog.Title asChild><h2>{title}</h2></Dialog.Title>

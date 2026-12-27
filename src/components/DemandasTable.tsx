@@ -20,12 +20,20 @@ import { isClosed } from '../domain/workSemantics';
 import { DeadlineDisplay } from './DeadlineDisplay';
 import { DeleteDemandaDialog } from './DeleteDemandaDialog';
 
+/** Radix links menu content back to its Trigger via aria-labelledby. */
+function menuTrigger(event: Event): HTMLElement | null {
+  const item = event.target;
+  if (!(item instanceof HTMLElement)) return null;
+  const id = item.closest('[role="menu"]')?.getAttribute('aria-labelledby');
+  return id ? item.ownerDocument.getElementById(id) : null;
+}
+
 interface DemandasTableProps {
   demandas: Demanda[];
   onOpenEditar: (demanda: Demanda) => void;
-  onOpenProgress: (demanda: Demanda) => void;
-  onOpenStatus: (demanda: Demanda) => void;
-  onOpenHistorico: (demanda: Demanda) => void;
+  onOpenProgress: (demanda: Demanda, opener?: HTMLElement | null) => void;
+  onOpenStatus: (demanda: Demanda, opener?: HTMLElement | null) => void;
+  onOpenHistorico: (demanda: Demanda, opener?: HTMLElement | null) => void;
   onExcluir: (id: number, input: DeleteDemandaInput) => void | Promise<void>;
   canEdit?: boolean;
   canDelete?: boolean;
@@ -132,6 +140,7 @@ export const DemandasTable: React.FC<DemandasTableProps> = ({
   const [sorting, setSorting] = useState<SortingState>([]);
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 50 });
   const [deleteTarget, setDeleteTarget] = useState<Demanda | null>(null);
+  const [deleteOpener, setDeleteOpener] = useState<HTMLElement | null>(null);
   const topScrollbarRef = useRef<HTMLDivElement>(null);
   const tableScrollRef = useRef<HTMLDivElement>(null);
 
@@ -158,6 +167,7 @@ export const DemandasTable: React.FC<DemandasTableProps> = ({
             <button
               type="button"
               className="numero-link"
+              data-dialog-return-key={`table-number-${demanda.id}`}
               onClick={() => onOpenEditar(demanda)}
               title={`Abrir detalhes do processo nº ${demanda.numero}`}
             >
@@ -290,21 +300,21 @@ export const DemandasTable: React.FC<DemandasTableProps> = ({
         const demanda = row.original;
         return (
           <div className="actions-wrapper">
-            <button type="button" className="btn btn-abrir-tabela" onClick={() => onOpenEditar(demanda)} title="Abrir detalhes da demanda">Abrir</button>
+            <button type="button" className="btn btn-abrir-tabela" data-dialog-return-key={`table-open-${demanda.id}`} onClick={() => onOpenEditar(demanda)} title="Abrir detalhes da demanda">Abrir</button>
             {canEdit && !isClosed(demanda) && (
-              <button type="button" className="table-action-shortcut" onClick={() => onOpenProgress(demanda)}
+              <button type="button" className="table-action-shortcut" data-dialog-return-key={`table-progress-${demanda.id}`} onClick={(event) => onOpenProgress(demanda, event.currentTarget)}
                 aria-label={`Registrar andamento da demanda ${demanda.numero}`} title="Registrar andamento">
                 <i className="fa-solid fa-list-check" aria-hidden="true" />
               </button>
             )}
             {canEdit && (
-              <button type="button" className="table-action-shortcut" onClick={() => onOpenStatus(demanda)}
+              <button type="button" className="table-action-shortcut" data-dialog-return-key={`table-status-${demanda.id}`} onClick={(event) => onOpenStatus(demanda, event.currentTarget)}
                 aria-label={`${isClosed(demanda) ? 'Reabrir a' : 'Alterar status da'} demanda ${demanda.numero}`}
                 title={isClosed(demanda) ? 'Reabrir demanda' : 'Alterar status'}>
                 <i className="fa-solid fa-arrows-rotate" aria-hidden="true" />
               </button>
             )}
-            <button type="button" className="table-action-shortcut" onClick={() => onOpenHistorico(demanda)}
+            <button type="button" className="table-action-shortcut" data-dialog-return-key={`table-history-${demanda.id}`} onClick={(event) => onOpenHistorico(demanda, event.currentTarget)}
               aria-label={`Histórico da demanda ${demanda.numero}`} title="Consultar histórico">
               <i className="fa-solid fa-clock-rotate-left" aria-hidden="true" />
             </button>
@@ -313,6 +323,7 @@ export const DemandasTable: React.FC<DemandasTableProps> = ({
                 <button
                   type="button"
                   className="btn-ellipsis"
+                  data-dialog-return-key={`table-menu-${demanda.id}`}
                   title="Mais ações"
                   aria-label={`Mais ações da demanda ${demanda.numero}`}
                 >
@@ -322,22 +333,22 @@ export const DemandasTable: React.FC<DemandasTableProps> = ({
               <DropdownMenu.Portal>
                 <DropdownMenu.Content className="dropdown-menu radix-dropdown-content" sideOffset={6} align="end">
                   {canEdit && !isClosed(demanda) && (
-                    <DropdownMenu.Item className="dropdown-item" onSelect={() => onOpenProgress(demanda)}>
+                    <DropdownMenu.Item className="dropdown-item" onSelect={(event) => onOpenProgress(demanda, menuTrigger(event))}>
                       <i className="fa-solid fa-list-check" aria-hidden="true" /><span>Registrar andamento</span>
                     </DropdownMenu.Item>
                   )}
                   {canEdit && (
-                    <DropdownMenu.Item className="dropdown-item" onSelect={() => onOpenStatus(demanda)}>
+                    <DropdownMenu.Item className="dropdown-item" onSelect={(event) => onOpenStatus(demanda, menuTrigger(event))}>
                       <i className="fa-solid fa-rotate-left" aria-hidden="true" /><span>{isClosed(demanda) ? 'Reabrir demanda' : 'Alterar status'}</span>
                     </DropdownMenu.Item>
                   )}
-                  <DropdownMenu.Item className="dropdown-item" onSelect={() => onOpenHistorico(demanda)}>
+                  <DropdownMenu.Item className="dropdown-item" onSelect={(event) => onOpenHistorico(demanda, menuTrigger(event))}>
                     <i className="fa-solid fa-clock-rotate-left" aria-hidden="true" /><span>Histórico</span>
                   </DropdownMenu.Item>
                   {canDelete && (
                     <>
                       <DropdownMenu.Separator className="dropdown-divider" />
-                      <DropdownMenu.Item className="dropdown-item delete-item" onSelect={() => setDeleteTarget(demanda)}>
+                      <DropdownMenu.Item className="dropdown-item delete-item" onSelect={(event) => { setDeleteOpener(menuTrigger(event)); setDeleteTarget(demanda); }}>
                         <i className="fa-solid fa-trash-can" aria-hidden="true" /><span>Excluir</span>
                       </DropdownMenu.Item>
                     </>
@@ -491,6 +502,7 @@ export const DemandasTable: React.FC<DemandasTableProps> = ({
 
       <DeleteDemandaDialog
         demanda={deleteTarget}
+        returnFocusTo={deleteOpener}
         onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}
         onConfirm={async (id, input) => {
           await onExcluir(id, input);

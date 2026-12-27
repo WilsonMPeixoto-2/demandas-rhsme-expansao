@@ -271,6 +271,10 @@ Foram executados `npm ci`, `npm run check`, 379 testes Vitest/84 arquivos, 56 ce
 
 Lote TanStack Query 5.108.11 com Devtools e plugin ESLint alinhados e lockfile isolado. Radix permanece nas versões anteriores por cautela de interação entre drawer e modais. Ver [registro e evidências](../maintenance/DEPENDENCIAS_2026-12-27.md).
 
+## 7.9 Radix — propriedade de portais e retorno de foco — 27/12/2026
+
+Correção focal da regressão de acessibilidade que impedia o lote Radix, com composição dos diálogos, normalização de campos vazios e retorno de foco. Ver [registro técnico](../maintenance/RADIX_PORTAIS_FOCO_2026-12-27.md).
+
 ## 8. Oportunidades funcionais condicionadas
 
 Permanecem sujeitas a necessidade comprovada e desenho específico:

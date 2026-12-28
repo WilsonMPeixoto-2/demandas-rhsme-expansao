@@ -1,6 +1,7 @@
 import { toast } from 'sonner';
 import React, { useCallback, useEffect, useState } from 'react';
 import type { ComentarioHistorico, Demanda, PerfilUsuario } from '../types';
+import type { DemandasRepository } from '../services/contracts';
 import { getUserFacingError } from '../domain/userFacingErrors';
 import { AdminProfileDialog } from './AdminProfileDialog';
 import { AdminTrashPanel } from './AdminTrashPanel';
@@ -19,6 +20,7 @@ export interface ServidorPerfil {
 
 interface AdminPanelProps {
   perfis?: PerfilUsuario[];
+  repository?: Pick<DemandasRepository, 'load' | 'loadTrash'>;
   demandas?: Demanda[];
   onUpdatePerfil?: (
     id: string,
@@ -102,7 +104,7 @@ export function analyzeAccessIntegrity(servidores: ServidorPerfil[]): AccessInte
   };
 }
 
-export const AdminPanel: React.FC<AdminPanelProps> = ({ perfis, demandas = [], onUpdatePerfil }) => {
+export const AdminPanel: React.FC<AdminPanelProps> = ({ perfis, demandas = [], onUpdatePerfil, repository }) => {
   const isSupabase = perfis !== undefined;
   const [perfilEmEdicao, setPerfilEmEdicao] = useState<PerfilUsuario | null>(null);
   const [trashDemandas, setTrashDemandas] = useState<Demanda[]>([]);
@@ -127,18 +129,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ perfis, demandas = [], o
   ];
 
   const loadTrash = useCallback(async () => {
-    if (!isSupabase) return;
+    if (!isSupabase || !repository) return;
     setTrashLoading(true);
     setTrashError(null);
     try {
-      const [{ createAppServices }, { resolveAppConfig }] = await Promise.all([
-        import('../services/createAppServices'),
-        import('../config/appConfig'),
-      ]);
-      const services = createAppServices(resolveAppConfig(import.meta.env));
       const [trash, current] = await Promise.all([
-        services.demandas.loadTrash(),
-        services.demandas.load(),
+        repository.loadTrash(),
+        repository.load(),
       ]);
       setTrashDemandas(trash);
       setTrashHistorico(current.historico);
@@ -147,7 +144,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ perfis, demandas = [], o
     } finally {
       setTrashLoading(false);
     }
-  }, [isSupabase]);
+  }, [isSupabase, repository]);
 
   useEffect(() => {
     void loadTrash();

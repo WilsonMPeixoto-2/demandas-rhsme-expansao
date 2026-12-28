@@ -1,8 +1,9 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { toast } from 'sonner';
 import type { PerfilUsuario } from '../types';
+import type { DemandasRepository } from '../services/contracts';
 import {
   AdminPanel,
   analyzeAccessIntegrity,
@@ -38,6 +39,19 @@ describe('AdminPanel', () => {
     cleanup();
     vi.clearAllMocks();
     vi.restoreAllMocks();
+  });
+
+  it('carrega a lixeira pelo repositório injetado, sem criar outra conexão', async () => {
+    const load = vi.fn().mockResolvedValue({ demandas: [], historico: [] });
+    const loadTrash = vi.fn().mockResolvedValue([]);
+    const repository: DemandasRepository = {
+      load, loadTrash,
+      create: vi.fn(), edit: vi.fn(), registerProgress: vi.fn(),
+      transitionStatus: vi.fn(), deleteLogically: vi.fn(), subscribe: vi.fn(),
+    };
+    render(<AdminPanel perfis={[activeAdmin]} repository={repository} />);
+    await waitFor(() => expect(loadTrash).toHaveBeenCalledOnce());
+    expect(load).toHaveBeenCalledOnce();
   });
 
   it('mantém a lista simulada quando não recebe perfis', () => {
